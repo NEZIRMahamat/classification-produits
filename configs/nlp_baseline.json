@@ -1,0 +1,7 @@
+{
+  "min_df": 2,
+  "max_features": 50000,
+  "alpha": 0.25,
+  "max_iter": 300,
+  "top_terms": 12
+}

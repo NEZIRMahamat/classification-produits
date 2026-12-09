@@ -26,3 +26,15 @@ Le manifeste est régénérable mais n’est pas versionné. Le jeu de test offi
 Les scripts B1 et B2 chargent les partitions avec [`load_manifest`](src/data/manifest.py). Ils obtiennent les cibles et les chemins d’images depuis le manifeste ; le module NLP retrouve les textes par `row_id`.
 
 Après prédiction, [`write_evaluation`](src/data/evaluation.py) prend une partition et les indices de classe prédits **dans le même ordre**. Utiliser un dossier de sortie distinct par modèle et partition (par exemple `data/results/nlp/tfidf/test/`). L’export contient l’accuracy et le F1 pondéré, le F1 et l’effectif par classe, les matrices de confusion brute et normalisée par classe vraie, ainsi que les prédictions par produit pour l’analyse d’erreurs. Les réglages se font sur la validation ; le test est réservé à la comparaison finale.
+
+## B2 — Baseline TF-IDF et régression logistique
+
+```bash
+python -m src.nlp.train_baseline
+# Une fois les réglages fixés :
+python -m src.nlp.train_baseline --evaluate-test
+```
+
+Le nettoyage retire le HTML, décode les entités et normalise Unicode (NFKC) et les espaces. La désignation suffit si la description est vide ; une fiche entièrement vide reste dans sa partition. Le vocabulaire et l’IDF sont ajustés sur le train seulement. La régression logistique utilise des poids inverses aux fréquences des classes du train. Les [réglages](configs/nlp_baseline.json) sont fixés avant l’évaluation du test.
+
+Le dossier local `data/results/nlp/tfidf/` reçoit le modèle ajusté, les scores par partition et les termes aux coefficients positifs les plus élevés par classe (`top_terms.csv`).
