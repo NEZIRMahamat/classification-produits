@@ -3,6 +3,13 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+# Données
+/data/
+
+# Variables d'environnement
+.env.dev
+
+
 # C extensions
 *.so
 
