@@ -26,3 +26,7 @@ Le manifeste est régénérable mais n’est pas versionné. Le jeu de test offi
 Les scripts B1 et B2 chargent les partitions avec [`load_manifest`](src/data/manifest.py). Ils obtiennent les cibles et les chemins d’images depuis le manifeste ; le module NLP retrouve les textes par `row_id`.
 
 Après prédiction, [`write_evaluation`](src/data/evaluation.py) prend une partition et les indices de classe prédits **dans le même ordre**. Utiliser un dossier de sortie distinct par modèle et partition (par exemple `data/results/nlp/tfidf/test/`). L’export contient l’accuracy et le F1 pondéré, le F1 et l’effectif par classe, les matrices de confusion brute et normalisée par classe vraie, ainsi que les prédictions par produit pour l’analyse d’erreurs. Les réglages se font sur la validation ; le test est réservé à la comparaison finale.
+
+## B1 — Préparation des images
+
+Le [dataset B1](src/vision/data.py) charge uniquement les JPEG et les indices de classe, dans l’ordre du manifeste commun. Les images sont orientées selon les métadonnées EXIF puis converties en RGB. Pour la baseline ResNet-50, l’entraînement reçoit un recadrage modéré et de légères variations de luminosité et de contraste. La validation et le test utilisent le prétraitement déterministe des poids pré-entraînés, avec la même mise à l’échelle des pixels, la même normalisation et une sortie de 224 × 224 pixels.
