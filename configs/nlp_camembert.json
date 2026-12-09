@@ -1,0 +1,10 @@
+{
+  "model": "almanach/camembert-base",
+  "revision": "a75967561c78f2aa81cc41045378d3b4ee25af9e",
+  "seed": 42,
+  "max_length": 96,
+  "batch_size": 16,
+  "epochs": 1,
+  "learning_rate": 0.00005,
+  "trainable_layers": 2
+}
