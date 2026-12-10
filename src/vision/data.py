@@ -25,20 +25,25 @@ class ProductImages(Dataset):
 
     def __getitem__(self, index: int) -> tuple[Tensor, int]:
         row = self.rows[index]
-        with Image.open(self.data_dir / row.image_path, formats=("JPEG",)) as original:
-            rgb_image = ImageOps.exif_transpose(original).convert("RGB")
-        return self.transform(rgb_image), row.class_index
+        return self.transform(read_image(self.data_dir / row.image_path)), row.class_index
+
+
+def read_image(path: Path) -> Image.Image:
+    with Image.open(path, formats=("JPEG",)) as original:
+        return ImageOps.exif_transpose(original).convert("RGB")
 
 
 def resnet_transforms(weights: ResNet50_Weights) -> tuple[Callable, Callable]:
     """Use weight-matched normalization and keep evaluation deterministic."""
     evaluate = weights.transforms()
-    train = transforms.Compose([
-        transforms.RandomResizedCrop(
-            evaluate.crop_size, scale=(0.85, 1.0), interpolation=evaluate.interpolation, antialias=True,
-        ),
+    train = train_transform(evaluate.crop_size, evaluate.interpolation, evaluate.mean, evaluate.std)
+    return train, evaluate
+
+
+def train_transform(size, interpolation, mean, std):
+    return transforms.Compose([
+        transforms.RandomResizedCrop(size, scale=(0.85, 1.0), interpolation=interpolation, antialias=True),
         transforms.ColorJitter(brightness=0.1, contrast=0.1),
         transforms.ToTensor(),
-        transforms.Normalize(evaluate.mean, evaluate.std),
+        transforms.Normalize(mean, std),
     ])
-    return train, evaluate

@@ -1,0 +1,11 @@
+{
+  "seed": 42,
+  "model": "facebook/deit-tiny-patch16-224",
+  "revision": "b3428f18dcc7b543470d07f14b4a4157815d1880",
+  "trainable_layers": 2,
+  "batch_size": 24,
+  "epochs": 1,
+  "learning_rate": 0.0003,
+  "weight_decay": 0.01,
+  "workers": 0
+}
