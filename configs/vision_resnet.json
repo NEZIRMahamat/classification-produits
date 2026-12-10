@@ -1,0 +1,9 @@
+{
+  "seed": 42,
+  "weights": "IMAGENET1K_V2",
+  "batch_size": 24,
+  "epochs": 1,
+  "learning_rate": 0.0003,
+  "weight_decay": 0.01,
+  "workers": 0
+}

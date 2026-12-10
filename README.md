@@ -27,6 +27,26 @@ Les scripts B1 et B2 chargent les partitions avec [`load_manifest`](src/data/man
 
 Après prédiction, [`write_evaluation`](src/data/evaluation.py) prend une partition et les indices de classe prédits **dans le même ordre**. Utiliser un dossier de sortie distinct par modèle et partition (par exemple `data/results/nlp/tfidf/test/`). L’export contient l’accuracy et le F1 pondéré, le F1 et l’effectif par classe, les matrices de confusion brute et normalisée par classe vraie, ainsi que les prédictions par produit pour l’analyse d’erreurs. Les réglages se font sur la validation ; le test est réservé à la comparaison finale.
 
+## B1 — Classification des images
+
+Le [dataset B1](src/vision/data.py) charge uniquement les JPEG et les indices de classe, dans l’ordre du manifeste commun. Les images sont orientées selon les métadonnées EXIF puis converties en RGB. Pour la baseline ResNet-50, l’entraînement reçoit un recadrage modéré et de légères variations de luminosité et de contraste. La validation et le test utilisent le prétraitement déterministe des poids pré-entraînés, avec la même mise à l’échelle des pixels, la même normalisation et une sortie de 224 × 224 pixels.
+
+```bash
+python -m pip install -r requirements.txt
+python -m src.vision.train --model resnet --evaluate-test
+python -m src.vision.train --model deit --evaluate-test
+```
+
+Le ResNet-50 ajuste son dernier bloc résiduel et sa tête. [DeiT-Tiny](https://huggingface.co/facebook/deit-tiny-patch16-224), variante légère du ViT, ajuste ses deux derniers blocs, sa normalisation finale et sa tête. Il applique la même famille d’augmentations sur le train et le redimensionnement et la normalisation de son checkpoint à l’évaluation. Les [réglages ResNet](configs/vision_resnet.json) et [DeiT](configs/vision_deit.json) utilisent une époque sur tout le train et une entropie croisée pondérée. Le checkpoint est choisi au F1 pondéré de validation. Sans `--evaluate-test`, aucun score n’est produit sur le test. Sous macOS, les configurations chargent les images sans sous-processus pour éviter un échec de mémoire partagée de PyTorch.
+
+Les résultats et checkpoints restent sous `data/results/vision/`. Pour reproduire les six cartes DeiT du rapport :
+
+```bash
+python -m src.vision.attention 7501 965 9371 23090 70051 9372
+```
+
+Le script accepte d’autres identifiants du test interne. Chaque sortie montre à gauche l’entrée du modèle et à droite le rollout du jeton de classification. Les couleurs sont normalisées par image : elles indiquent des zones relativement plus regardées, pas la cause de la prédiction.
+
 ## B2 — Baseline TF-IDF et régression logistique
 
 ```bash
