@@ -1,4 +1,4 @@
-# Classification de produits Rakuten — B1 et B2
+# Classification multimodale de produits e-commerce - Rakuten
 
 ## Environnement et sources
 
@@ -34,7 +34,7 @@ Les scripts B1 et B2 chargent les partitions avec [`load_manifest`](src/data/man
 
 Après prédiction, [`write_evaluation`](src/data/evaluation.py) prend une partition et les indices de classe prédits **dans le même ordre**. Utiliser un dossier de sortie distinct par modèle et partition (par exemple `data/results/nlp/tfidf/test/`). L’export contient l’accuracy et le F1 pondéré, le F1 et l’effectif par classe, les matrices de confusion brute et normalisée par classe vraie, ainsi que les prédictions par produit pour l’analyse d’erreurs. Les réglages se font sur la validation ; le test est réservé à la comparaison finale.
 
-## B1 — Classification des images
+## B1 - Computer Vision : Classification des produits à partir des images
 
 Le [dataset B1](src/vision/data.py) charge uniquement les JPEG et les indices de classe, dans l’ordre du manifeste commun. Les images sont orientées selon les métadonnées EXIF puis converties en RGB. Pour la baseline ResNet-50, l’entraînement reçoit un recadrage modéré et de légères variations de luminosité et de contraste. La validation et le test utilisent le prétraitement déterministe des poids pré-entraînés, avec la même mise à l’échelle des pixels, la même normalisation et une sortie de 224 × 224 pixels.
 
@@ -53,7 +53,9 @@ python -m src.vision.attention 7501 965 9371 23090 70051 9372
 
 Le script accepte d’autres identifiants du test interne. Chaque sortie montre à gauche l’entrée du modèle et à droite le rollout du jeton de classification. Les couleurs sont normalisées par image : elles indiquent des zones relativement plus regardées, pas la cause de la prédiction.
 
-## B2 — Baseline TF-IDF et régression logistique
+## B2 - NLP : Classification des produits à partir du texte
+
+### Baseline TF-IDF et régression logistique
 
 ```bash
 python -m src.nlp.train_baseline
@@ -65,7 +67,7 @@ Le nettoyage retire le HTML, décode les entités et normalise Unicode (NFKC) et
 
 Le dossier local `data/results/nlp/tfidf/` reçoit le modèle ajusté, les scores par partition et les termes aux coefficients positifs les plus élevés par classe (`top_terms.csv`).
 
-## B2 — Fine-tuning de CamemBERT
+### Fine-tuning de CamemBERT
 
 ```bash
 python -m src.nlp.train_camembert --smoke
@@ -78,3 +80,10 @@ Le premier lancement télécharge une révision épinglée de [CamemBERT-base](h
 La désignation est prioritaire : la description ne remplit que le budget restant sur les 96 jetons, jetons spéciaux compris. Le padding est dynamique par lots de longueurs proches. `run.json` consigne les longueurs et taux de troncature du train, les poids de classes et les scores de validation. Le checkpoint est choisi au meilleur F1 pondéré de validation, puis le test est évalué si demandé.
 
 Les résultats complets et le checkpoint restent dans `data/results/nlp/camembert/`. Le mode `--smoke` vérifie le pipeline sur quelques produits et écrit séparément dans `data/results/nlp/camembert_smoke/` : ses scores ne constituent pas une évaluation du modèle.
+
+## Rapports
+
+- [B1 - Computer Vision (PDF)](reports/B1_Vision.pdf)
+- [B2 - NLP (PDF)](reports/B2_NLP.pdf)
+
+Les figures sont intégrées aux PDF : matrices de confusion pour les deux modules, vignettes d’erreurs et cartes d’attention pour B1.
