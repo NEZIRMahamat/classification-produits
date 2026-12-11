@@ -1,5 +1,12 @@
 # Classification de produits Rakuten — B1 et B2
 
+## Environnement et sources
+
+- Environnement vérifié : Python 3.13 · scikit-learn 1.10.0.
+- Modèles profonds : PyTorch 2.8.0 · Torchvision 0.23.0 · Transformers 4.57.6.
+- Données : [Challenge Data ENS — Rakuten France](https://challengedata.ens.fr/challenges/35).
+- Poids pré-entraînés : ResNet-50 (Torchvision, ImageNet-1K V2), [DeiT-Tiny](https://huggingface.co/facebook/deit-tiny-patch16-224) (Meta) et [CamemBERT-base](https://huggingface.co/almanach/camembert-base) (ALMAnaCH).
+
 ## Préparation des données
 
 Le socle commun a été vérifié avec Python 3.13. Depuis la racine du projet, en utilisant le venv existant :
@@ -32,7 +39,6 @@ Après prédiction, [`write_evaluation`](src/data/evaluation.py) prend une parti
 Le [dataset B1](src/vision/data.py) charge uniquement les JPEG et les indices de classe, dans l’ordre du manifeste commun. Les images sont orientées selon les métadonnées EXIF puis converties en RGB. Pour la baseline ResNet-50, l’entraînement reçoit un recadrage modéré et de légères variations de luminosité et de contraste. La validation et le test utilisent le prétraitement déterministe des poids pré-entraînés, avec la même mise à l’échelle des pixels, la même normalisation et une sortie de 224 × 224 pixels.
 
 ```bash
-python -m pip install -r requirements.txt
 python -m src.vision.train --model resnet --evaluate-test
 python -m src.vision.train --model deit --evaluate-test
 ```
@@ -62,7 +68,6 @@ Le dossier local `data/results/nlp/tfidf/` reçoit le modèle ajusté, les score
 ## B2 — Fine-tuning de CamemBERT
 
 ```bash
-python -m pip install -r requirements.txt
 python -m src.nlp.train_camembert --smoke
 # Entraînement reproductible et évaluation finale :
 python -m src.nlp.train_camembert --evaluate-test
