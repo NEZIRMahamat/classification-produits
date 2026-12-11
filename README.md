@@ -81,6 +81,14 @@ La désignation est prioritaire : la description ne remplit que le budget restan
 
 Les résultats complets et le checkpoint restent dans `data/results/nlp/camembert/`. Le mode `--smoke` vérifie le pipeline sur quelques produits et écrit séparément dans `data/results/nlp/camembert_smoke/` : ses scores ne constituent pas une évaluation du modèle.
 
+## Tests unitaires
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Les tests utilisent des exemples synthétiques : ils ne nécessitent ni les données Rakuten, ni GPU, ni téléchargement de modèles.
+
 ## Rapports
 
 - [B1 - Computer Vision (PDF)](reports/B1_Vision.pdf)
